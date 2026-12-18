@@ -404,6 +404,9 @@ class Tpay extends PaymentModule
             return '';
         }
 
+        // Every thank-you template (including theme overrides) can pass this to the module's endpoints.
+        $this->getContext()->smarty->assign('tpayToken', OrderAccess::token((int) $params['order']->id));
+
         /** @var TransactionsRepository $transactionRepository */
         $transactionRepository = $this->getService('tpay.repository.transaction');
         $transaction = $transactionRepository->getTransactionByOrderId($params['order']->id);
@@ -425,7 +428,6 @@ class Tpay extends PaymentModule
             $blikData = [
                 'orderId' => $params['order']->id,
                 'cartId' => $params['order']->id_cart,
-                'tpayToken' => OrderAccess::token((int) $params['order']->id),
                 'blikUrl' => $moduleLink,
                 'transactionId' => $transaction['transaction_id'],
                 'tpayStatus' => $transaction['status'],
@@ -460,7 +462,6 @@ class Tpay extends PaymentModule
                 // @phpstan-ignore-next-line
                 'errors' => $this->getContext()->cookie->tpay_errors,
                 'retry_order' => $params['order']->id,
-                'tpayToken' => OrderAccess::token((int) $params['order']->id),
                 'assets_path' => $this->getPath(),
             ]);
             unset($this->getContext()->cookie->tpay_errors);
