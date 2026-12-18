@@ -50,6 +50,7 @@ use Tpay\Util\Cache;
 use Tpay\Util\Container;
 use Tpay\Util\Helper;
 use Tpay\Util\Logger\PsrLogger;
+use Tpay\Util\OrderAccess;
 use Tpay\Util\PsrCache;
 
 $autoloadPath = __DIR__ . '/vendor/autoload.php';
@@ -424,6 +425,7 @@ class Tpay extends PaymentModule
             $blikData = [
                 'orderId' => $params['order']->id,
                 'cartId' => $params['order']->id_cart,
+                'tpayToken' => OrderAccess::token((int) $params['order']->id),
                 'blikUrl' => $moduleLink,
                 'transactionId' => $transaction['transaction_id'],
                 'tpayStatus' => $transaction['status'],
@@ -458,6 +460,7 @@ class Tpay extends PaymentModule
                 // @phpstan-ignore-next-line
                 'errors' => $this->getContext()->cookie->tpay_errors,
                 'retry_order' => $params['order']->id,
+                'tpayToken' => OrderAccess::token((int) $params['order']->id),
                 'assets_path' => $this->getPath(),
             ]);
             unset($this->getContext()->cookie->tpay_errors);
