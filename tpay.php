@@ -50,6 +50,7 @@ use Tpay\Util\Cache;
 use Tpay\Util\Container;
 use Tpay\Util\Helper;
 use Tpay\Util\Logger\PsrLogger;
+use Tpay\Util\OrderAccess;
 use Tpay\Util\PsrCache;
 
 $autoloadPath = __DIR__ . '/vendor/autoload.php';
@@ -402,6 +403,9 @@ class Tpay extends PaymentModule
         if ($params['order']->module !== $this->name) {
             return '';
         }
+
+        // Every thank-you template (including theme overrides) can pass this to the module's endpoints.
+        $this->getContext()->smarty->assign('tpayToken', OrderAccess::token((int) $params['order']->id));
 
         /** @var TransactionsRepository $transactionRepository */
         $transactionRepository = $this->getService('tpay.repository.transaction');

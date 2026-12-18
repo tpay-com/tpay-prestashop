@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Fixed an authorization flaw (IDOR, CWE-639) in the front controllers. `confirmation`,
+  `ordererror`, `blik` and `payment` (retry) redirected to the order confirmation page with
+  the customer's `secure_key` for any order id taken from the request, and `chargeBlik` acted
+  on any `cartId`/`orderIdForTransfer` from the request. A third party could read other
+  customers' order confirmations and place orders or create transactions from other customers'
+  carts and orders. These endpoints now verify ownership through a signed token or the
+  shopper's session before acting.
+
 ## [1.15.3]
 
 ### Added
