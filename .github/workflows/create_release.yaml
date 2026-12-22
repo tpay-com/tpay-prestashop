@@ -1,0 +1,85 @@
+name: Create release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to create (X.Y.Z)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  create_release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create tag + GitHub release
+    env:
+      # referenced only as quoted "$RELEASE_VERSION" in scripts
+      RELEASE_VERSION: ${{ inputs.version }}
+
+    steps:
+      - name: Validate version
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version (expected X.Y.Z)"
+            exit 1
+          fi
+
+      - name: Checkout source
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
+        with:
+          persist-credentials: false
+
+      - name: Check version in tpay.php
+        run: |
+          count="$(grep -cF -- "\$this->version = '$RELEASE_VERSION';" tpay.php || true)"
+          if [ "$count" != 1 ]; then
+            echo "::error::Version not found exactly once in tpay.php"
+            exit 1
+          fi
+
+      - name: Check Changelog
+        run: |
+          count="$(grep -cF -- "## [$RELEASE_VERSION]" CHANGELOG.MD || true)"
+          if [ "$count" != 1 ]; then
+            echo "::error::Version heading '## [$RELEASE_VERSION]' not found exactly once in CHANGELOG.MD"
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: 7.1
+          extensions: none, curl, dom, mbstring, simplexml, tokenizer, xml, xmlwriter, json, fileinfo
+          coverage: none
+
+      - run: composer install --no-dev -o
+
+      - run: git archive --output=tpay-prestashop.zip HEAD --prefix=tpay/
+
+      - run: mkdir tpay && mv vendor tpay/
+      - run: zip -ur tpay-prestashop.zip tpay/
+      - run: zip -d tpay-prestashop.zip "tpay/_dev/*"
+      - run: zip -d tpay-prestashop.zip "tpay/.github/*"
+      - run: zip -d tpay-prestashop.zip "tpay/.php*"
+      - run: zip -d tpay-prestashop.zip "tpay/.gitignore"
+
+      - name: Build marketplace zip
+        run: |
+          cp tpay-prestashop.zip tpay-prestashop-marketplace.zip
+          mkdir -p marketplace_patch/tpay
+          unzip -j tpay-prestashop.zip "tpay/tpay.php" -d marketplace_patch/tpay/
+          sed -i "s/define('_TPAY_MARKETPLACE_RELEASE', false)/define('_TPAY_MARKETPLACE_RELEASE', true)/" marketplace_patch/tpay/tpay.php
+          cd marketplace_patch && zip -u ../tpay-prestashop-marketplace.zip tpay/tpay.php
+
+      - name: Create Github release
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
+        with:
+          tag: ${{ env.RELEASE_VERSION }}
+          name: "v${{ env.RELEASE_VERSION }}"
+          # Tag the exact commit the artifacts were built from.
+          commit: ${{ github.sha }}
+          generateReleaseNotes: true
+          artifacts: "tpay-prestashop.zip,tpay-prestashop-marketplace.zip"

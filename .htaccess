@@ -1,0 +1,26 @@
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar)$">
+    # Apache 2.2
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+    # Apache 2.4
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Non-public files of the module (dependency manifests and versions, configuration, templates, sources, docs):
+# composer.json / composer.lock, *.yml, *.xml, *.tpl, *.sql, *.md, dotfiles, Makefile, ...
+# Assets in views/ (js, css, images, fonts) stay public.
+<FilesMatch "(?i)(^\.|\.(json|lock|ya?ml|xml|xlf|neon|tpl|sql|md|txt|log|sh|dist|ts|scss)$|^Makefile$)">
+    # Apache 2.2
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+    # Apache 2.4
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

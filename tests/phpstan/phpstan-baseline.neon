@@ -1,0 +1,72 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function method_exists\(\) with Context and ''getCurrentLocale'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../../controllers/front/ajax.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Context and ''getCurrentLocale'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../../src/Hook/EmailOrder.php
+
+		-
+			message: '#^Instanceof between Cart and Cart will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../controllers/front/chargeBlik.php
+
+		-
+			message: '#^Method TpayCronModuleFrontController\:\:display\(\) should return bool but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: ../../controllers/front/cron.php
+
+		-
+			message: '#^Method TpayCronModuleFrontController\:\:display\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: ../../controllers/front/cron.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: ../../src/Hook/EmailOrder.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: ../../src/Hook/EmailOrder.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Context and ''getComputingPrecisi…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../../src/Hook/Order.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Doctrine\\DBAL\\Connection and ''executeStatement'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../../src/Repository/BlikRepository.php
+		-
+			message: '#^Call to function method_exists\(\) with Doctrine\\DBAL\\Connection and ''executeStatement'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../../src/Repository/TransactionsRepository.php
+
+		-
+			message: '#^Instanceof between Cart and Cart will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../src/Service/SurchargeService.php
+
+		-
+			message: '#^Instanceof between Customer and Customer will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../src/Util/OrderAccess.php

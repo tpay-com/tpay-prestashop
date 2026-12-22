@@ -1,0 +1,29 @@
+includes:
+  - %currentWorkingDirectory%/vendor/prestashop/php-dev-tools/phpstan/ps-module-extension.neon
+  - phpstan-baseline.neon
+
+parameters:
+  level: 5
+  paths:
+    - ../../
+  excludePaths:
+    - ../../_dev/
+    - ../../tests/
+    - ../../vendor/
+    # Loaded instead of PsrLoggerV1 only with psr/log 2+ (native types in signatures); the module ships psr/log 1.
+    - ../../src/Util/Logger/PsrLoggerV3.php
+
+  # Recognize native PHP 8 types in modern PrestaShop dependencies.
+  phpVersion: 80200
+
+  stubFiles:
+    - stubs/OrderState.stub
+
+  ignoreErrors:
+    # PrestaShop 1.7's Symfony kernel uses the legacy Serializable interface.
+    - identifier: class.serializable
+      path: ../../src/Util/LegacyAppKernel.php
+
+  # The module is analysed against several PrestaShop versions (see sca.yaml) and some errors exist only in some of
+  # them (PrestaShop 1.7 vs 8 vs 9 annotations), so an ignore or a baseline entry may be unmatched in a given run.
+  reportUnmatchedIgnoredErrors: false
